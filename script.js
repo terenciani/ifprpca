@@ -28,9 +28,10 @@ function go(id){
   document.getElementById(id).classList.add('active');
   document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.go===id));
   let s=document.getElementById(id);
-  title.textContent=s.dataset.title;
-  subtitle.textContent=s.dataset.sub;
-  side.classList.remove('open');
+  const titleEl=document.getElementById('title');
+  const subtitleEl=document.getElementById('subtitle');
+  if(titleEl && s?.dataset?.title) titleEl.textContent=s.dataset.title;
+  if(subtitleEl && s?.dataset?.sub) subtitleEl.textContent=s.dataset.sub;
   scrollTo(0,0);
 }
 

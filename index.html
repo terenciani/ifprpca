@@ -7,16 +7,16 @@
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<div class="mobile"><button class="btn" onclick="side.classList.toggle('open')">☰ Abrir navegação</button></div>
-<div class="app">
-<aside class="side" id="side">
+<header class="navbar">
   <div class="brand"><div class="mark">IF</div><div><h1>IFPCA</h1></div></div>
-  <div class="label">Fluxos prioritários</div>
-  <button class="nav active" data-go="dash">Painel de itens</button>
-  <button class="nav" data-go="new">Registrar item PCA</button>
-  <button class="nav" data-go="cons">Consolidação local</button>
-  <div class="note"><b>Escopo.</b><br>Cada registro representa um item ou serviço do Plano Anual de Contratações, inspirado na planilha de cadastramento. O cadastro começa pelo item e usa dados do perfil autenticado para identificar o interessado. O protótipo não faz compra real nem integra com sistemas oficiais. Os itens cadastrados são salvos apenas no localStorage do navegador.</div>
-</aside>
+  <nav class="navlinks" aria-label="Navegação principal">
+    <button class="nav active" data-go="dash">Painel de itens</button>
+    <button class="nav" data-go="new">Registrar item PCA</button>
+    <button class="nav" data-go="cons">Consolidação local</button>
+  </nav>
+</header>
+<div class="note nav-note"><b>Escopo.</b> Cada registro representa um item ou serviço do Plano Anual de Contratações, inspirado na planilha de cadastramento. O cadastro começa pelo item e usa dados do perfil autenticado para identificar o interessado. O protótipo não faz compra real nem integra com sistemas oficiais. Os itens cadastrados são salvos apenas no localStorage do navegador.</div>
+<div class="app">
 <main class="main"><section id="dec" class="screen" data-title="Decisões de design, hipóteses e pendências" data-sub="Explicita evidências, decisões, hipóteses e limites desta versão do protótipo.">
     <div class="grid2">
       <div class="card"><div class="head"><h3>Evidências consideradas</h3></div><div class="body"><table class="table"><tr><th>Fonte</th><th>Implicação</th></tr><tr><td>Planilha do PCA</td><td>O registro passou a representar item/serviço, com campos de descrição, quantidade, valor, prioridade e justificativa.</td></tr><tr><td>Jornada do usuário</td><td>Foco em acompanhamento, alterações e visibilidade após envio.</td></tr><tr><td>Ideação priorizada</td><td>Oito componentes foram incorporados como fluxos ou estados.</td></tr></table></div></div>
