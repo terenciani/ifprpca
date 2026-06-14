@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IFPCA — Protótipo Interativo v2</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1f2937;--muted:#667085;--line:#d0d5dd;--soft:#f8fafc;--blue:#1f4e79;--blue2:#2f6690;--blueL:#e8f1f8;--ok:#2f6f4e;--okL:#e9f5ee;--warn:#9a5b13;--warnL:#fff3df;--bad:#9f2f2f;--badL:#fbe7e7;--purple:#6941c6;--purpleL:#f0eafe}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}button,input,select,textarea{font:inherit}button:focus,input:focus,select:focus,textarea:focus{outline:3px solid rgba(31,78,121,.35);outline-offset:2px}
+.app{display:grid;grid-template-columns:255px 1fr;min-height:100vh}.side{background:#fff;border-right:1px solid var(--line);padding:18px;position:sticky;top:0;height:100vh;overflow:auto}.brand{display:flex;gap:10px;align-items:center;border-bottom:1px solid #e4e7ec;padding-bottom:14px;margin-bottom:14px}.mark{width:40px;height:40px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}.brand h1{font-size:18px;margin:0;color:var(--blue)}.brand p{font-size:12px;color:var(--muted);margin:2px 0 0}.label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin:18px 0 8px}.nav{width:100%;border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;margin:2px 0}.nav:hover{background:var(--soft)}.nav.active{background:var(--blueL);color:var(--blue);font-weight:700}.note{background:var(--soft);border:1px solid #e4e7ec;border-radius:12px;padding:12px;font-size:12px;color:var(--muted);margin-top:16px}
+.main{padding:22px 26px 40px}.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:18px}.top h2{margin:0;color:var(--blue);font-size:25px}.top p{margin:5px 0 0;color:var(--muted);max-width:900px}.pill{display:inline-flex;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;font-size:12px;color:var(--muted);margin-left:6px}.screen{display:none}.screen.active{display:block}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{background:#fff;border:1px solid #e4e7ec;border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}.pad{padding:16px}.head{padding:14px 16px;border-bottom:1px solid #e4e7ec;display:flex;justify-content:space-between;gap:14px}.head h3{margin:0;color:var(--blue);font-size:16px}.head p{margin:4px 0 0;color:var(--muted);font-size:13px}.body{padding:16px}.metric{padding:16px;min-height:108px}.metric p{margin:0}.metric .v{font-size:30px;font-weight:700;color:var(--ink);margin-top:8px}.metric .m{font-size:12px;color:var(--muted);margin-top:7px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:700;display:inline-flex;gap:8px;align-items:center;justify-content:center}.btn:hover{background:var(--soft)}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.small{font-size:12px;padding:7px 9px;min-height:32px}.btn.ok{background:var(--okL);color:var(--ok)}.btn.bad{background:var(--badL);color:var(--bad)}.btn.warn{background:var(--warnL);color:var(--warn)}
+.field{display:grid;gap:6px;margin-bottom:12px}.field label,.field b{font-size:13px;color:var(--ink);font-weight:700}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px}textarea{min-height:90px;resize:vertical}.hint{font-size:12px;color:var(--muted)}.help{background:var(--blueL);border:1px solid #bfd7ea;border-radius:12px;padding:12px;color:#23445e;font-size:13px;margin-bottom:12px}.help b{color:var(--blue)}
+.row{display:grid;grid-template-columns:minmax(0,1.7fr) 145px 120px 150px 110px 100px;gap:10px;align-items:center;border:1px solid #e4e7ec;border-radius:12px;padding:12px;background:#fff;margin-bottom:10px}.row:hover{background:var(--soft)}.row h4{margin:0}.meta{font-size:12px;color:var(--muted);margin-top:3px}.status{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 9px;background:#fff;font-size:12px}.status:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}.progress:before{background:var(--blue2)}.pending:before{background:var(--warn)}.changed:before{background:var(--purple)}.risk:before{background:var(--bad)}.done:before{background:var(--ok)}.bar{height:8px;background:#eef2f6;border-radius:999px;overflow:hidden}.bar span{display:block;height:100%;background:var(--blue2)}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,.65fr);gap:14px}.empty{border:1px dashed var(--line);background:var(--soft);border-radius:14px;text-align:center;color:var(--muted);padding:26px 14px}.time{list-style:none;padding:0;margin:0;display:grid;gap:12px}.time li{display:grid;grid-template-columns:24px 1fr;gap:10px}.dot{width:14px;height:14px;border-radius:50%;background:var(--line);margin-top:3px}.time .ok .dot{background:var(--ok)}.time .on .dot{background:var(--blue2)}.time .bad .dot{background:var(--bad)}.time h4{margin:0;font-size:14px}.time p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.stepper{display:flex;gap:8px;margin-bottom:16px}.step{flex:1;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--muted);padding:10px;font-size:12px}.step b{display:block}.step.active{border-color:var(--blue);background:var(--blueL);color:var(--blue);font-weight:700}.formstep{display:none}.formstep.active{display:block}.suggest{display:none;margin-top:-4px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.08)}.suggest.show{display:block}.suggest button{width:100%;border:0;border-bottom:1px solid #e4e7ec;background:#fff;text-align:left;padding:10px 12px;cursor:pointer}.suggest button:hover{background:var(--soft)}
+.review{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.rev{background:var(--soft);border:1px solid #e4e7ec;border-radius:12px;padding:12px}.rev span{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase}.rev p{margin:4px 0 0}.summary{background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue2);border-radius:12px;padding:12px;margin-bottom:12px}
+.demand{border:1px solid #e4e7ec;border-radius:12px;background:#fff;margin-bottom:10px;padding:12px;cursor:pointer}.demand.selected{outline:3px solid rgba(31,78,121,.25);border-color:var(--blue)}.demand h4{margin:0 0 5px}.demand p{margin:0 0 8px;color:var(--muted);font-size:13px}.tag{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--soft);padding:4px 7px;font-size:11px;color:var(--muted);margin:2px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.box{border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:12px}.box h4{margin:0 0 8px;color:var(--blue)}.diff{background:var(--warnL);border-bottom:2px solid var(--warn);padding:1px 3px;border-radius:4px}.decision{display:none;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:12px;margin-top:12px}.decision.show{display:block}.table{width:100%;border-collapse:collapse}.table th,.table td{border-bottom:1px solid #e4e7ec;padding:10px;text-align:left;vertical-align:top;font-size:13px}.table th{background:var(--soft);color:var(--blue)}
+
+.priority-callout{display:inline-flex;align-items:center;gap:6px;border:1px solid #b7cce0;background:#eef6ff;color:#1f4e79;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:700;margin:3px 4px 3px 0;vertical-align:middle}
+.priority-callout:before{content:"★";font-size:10px;color:#1f4e79}
+.priority-callout.green{background:#eefaf2;border-color:#b9dcc6;color:#2f6f4e}.priority-callout.green:before{color:#2f6f4e}
+.priority-callout.orange{background:#fff4e5;border-color:#e2bf8e;color:#9a5b13}.priority-callout.orange:before{color:#9a5b13}
+.priority-callout.purple{background:#f3edff;border-color:#c7b5ea;color:#6941c6}.priority-callout.purple:before{color:#6941c6}
+.priority-panel{background:#fff;border:1px dashed #9fb8cf;border-radius:14px;padding:12px;margin-bottom:14px}
+.priority-panel h3{margin:0 0 8px;color:var(--blue);font-size:15px}
+.priority-panel p{margin:0 0 8px;color:var(--muted);font-size:12px}
+.priority-list{display:flex;flex-wrap:wrap;gap:4px}
+
+.toast{position:fixed;right:22px;bottom:22px;background:#111827;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 8px 20px rgba(0,0,0,.18);display:none;max-width:360px}.toast.show{display:block}.mobile{display:none;padding:12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+@media(max-width:1120px){.app{grid-template-columns:1fr}.side{position:fixed;left:-280px;z-index:30;width:255px;transition:.2s}.side.open{left:0}.mobile{display:block}.main{padding:18px 16px}.grid4,.grid3,.grid2,.layout,.compare,.review{grid-template-columns:1fr}.row{grid-template-columns:1fr}.stepper{flex-direction:column}.top{flex-direction:column}.pill{margin:2px 3px 0 0}}
+</style>
+</head>
+<body>
+<div class="mobile"><button class="btn" onclick="side.classList.toggle('open')">☰ Abrir navegação</button></div>
+<div class="app">
+<aside class="side" id="side">
+  <div class="brand"><div class="mark">IF</div><div><h1>IFPCA</h1><p>Protótipo interativo v5</p></div></div>
+  <div class="label">Fluxos prioritários</div>
+  <button class="nav active" data-go="dash">Painel de itens</button>
+  <button class="nav" data-go="new">Registrar item PCA</button>
+  <button class="nav" data-go="cons">Consolidação local</button>
+  <div class="label">Apoio ao teste</div>
+  <button class="nav" data-go="dec">Decisões e hipóteses</button>
+  <button class="nav" data-go="test">Cenários de teste</button>
+  <div class="note"><b>Escopo.</b><br>Cada registro representa um item ou serviço do Plano Anual de Contratações, inspirado na planilha de cadastramento. O cadastro começa pelo item e usa dados do perfil autenticado para identificar o interessado. O protótipo não faz compra real nem integra com sistemas oficiais. Os itens cadastrados são salvos apenas no localStorage do navegador.</div>
+</aside>
+<main class="main">
+  <div class="top"><div><h2 id="title">Painel de acompanhamento dos itens</h2><p id="subtitle">Testa se o demandante entende a situação de cada item do PCA, o responsável, a pendência, a alteração e o próximo passo.</p></div><div><span class="pill"><b>v5</b></span><span class="pill">Média fidelidade</span><span class="pill">HTML único</span></div></div>
+
+  <section id="dash" class="screen active" data-title="Painel de acompanhamento dos itens" data-sub="Testa se o demandante entende a situação de cada item do PCA, o responsável, a pendência, a alteração e o próximo passo.">
+    <div class="priority-panel">
+      <h3>Mapa das oito áreas prioritárias no protótipo</h3>
+      <p>Os balões identificam onde cada componente priorizado para prototipagem aparece no fluxo.</p>
+      <div class="priority-list">
+        <span class="priority-callout">1. Painel de acompanhamento</span>
+        <span class="priority-callout green">2. Registro simplificado e progressivo</span>
+        <span class="priority-callout orange">3. Orientação durante a formalização</span>
+        <span class="priority-callout purple">4. Interface acessível por padrão</span>
+        <span class="priority-callout">5. Atualização rápida do andamento</span>
+        <span class="priority-callout purple">6. Histórico estruturado de alterações</span>
+        <span class="priority-callout green">7. Painel de consolidação</span>
+        <span class="priority-callout orange">8. Decisão de não consolidar</span>
+      </div>
+    </div>
+
+    <div class="grid4" style="margin-bottom:14px">
+      <div class="card metric"><p>Itens cadastrados</p><p class="v">24</p><p class="m">Itens e serviços do planejamento local.</p></div>
+      <div class="card metric"><p>Pendências</p><p class="v">3</p><p class="m">Campos ou justificativas a corrigir.</p></div>
+      <div class="card metric"><p>Alterações a validar</p><p class="v">2</p><p class="m">Mudanças relevantes em descrição ou grupo.</p></div>
+      <div class="card metric"><p>Total estimado</p><p class="v">R$ 63 mil</p><p class="m">Valor preliminar simulado.</p></div>
+    </div>
+    <div class="layout">
+      <div class="card"><div class="head"><div><h3>Meus itens do PCA <span class="priority-callout">1. Painel de acompanhamento</span></h3><p>Lista priorizada por pendência, risco, alteração e data desejada.</p></div><button class="btn primary small" onclick="go('new')">Registrar item</button> <button class="btn small" onclick="clearSavedItems()">Limpar itens salvos</button></div><div class="body">
+        <div class="grid2">
+          <div class="field"><label for="q">Buscar item</label><input id="q" oninput="render()" placeholder="Ex.: camiseta, quadro, pilha, ônibus"></div>
+          <div class="field"><label for="st">Filtrar por situação</label><select id="st" onchange="render()"><option value="all">Todas</option><option value="pending">Pendência</option><option value="changed">Alteração para validar</option><option value="progress">Em análise</option><option value="risk">Risco</option><option value="done">Lançado</option></select></div>
+        </div>
+        <div id="list"></div>
+      </div></div>
+      <aside class="card"><div class="head"><div><h3 id="dt">Selecione um item</h3><p id="ds">Os detalhes aparecerão aqui.</p></div></div><div class="body" id="db"><div class="empty">Clique em um item para visualizar dados da planilha, linha do tempo, responsável, próximo passo e histórico.</div></div></aside>
+    </div>
+  </section>
+
+  <section id="new" class="screen" data-title="Registro simplificado e progressivo de item PCA" data-sub="Testa se o usuário inicia pelo item, usa histórico local e só depois informa necessidade e justificativa.">
+    <div class="card"><div class="head"><div><h3>Novo item para o Plano Anual de Contratações <span class="priority-callout green">2. Registro simplificado e progressivo</span></h3><p>Fluxo iniciado pelo item, com dados do interessado recuperados do perfil autenticado e necessidade detalhada no passo 3.</p></div><button class="btn small" onclick="resetForm()">Reiniciar</button></div><div class="body">
+      <div class="stepper"><div class="step active"><b>1. Item</b>Descrição e histórico</div><div class="step"><b>2. Valores</b>Quantidade e prioridade</div><div class="step"><b>3. Necessidade</b>Justificativa e perfil</div><div class="step"><b>4. Revisão</b>Conferir e enviar</div></div>
+      <form onsubmit="submitReq(event)">
+        <div class="formstep active" data-s="1">
+          <div class="help"><span class="priority-callout orange">3. Orientação durante a formalização</span> <span class="priority-callout purple">4. Interface acessível por padrão</span><br><b>Comece pelo item:</b> busque no histórico local ou descreva o objeto. Se escolher um item já cadastrado, o sistema preenche descrição, unidade, códigos e grupo.</div>
+          <div class="field"><label for="prod">Buscar no histórico ou catálogo local</label><input id="prod" oninput="suggest()" autocomplete="off" placeholder="Digite: camiseta, ônibus, quadro, pilha, mouse pad..."><div id="sug" class="suggest"></div></div>
+          <div class="field"><label for="desc_s">Descrição sucinta do objeto</label><input id="desc_s" placeholder="Ex.: Camiseta em malha penteada 100% algodão, cores diversas."></div>
+          <div class="field"><label for="desc_d">Descrição detalhada</label><textarea id="desc_d" placeholder="Informe características essenciais do item, evitando detalhes desnecessários."></textarea></div>
+          <div class="grid4">
+            <div class="field"><label for="tipo">Subitem</label><select id="tipo"><option>Consumo</option><option>Permanente</option><option>Serviço</option><option>Não tem código SIASG</option></select></div>
+            <div class="field"><label for="cod">Código do item / material</label><input id="cod" placeholder="Opcional"></div>
+            <div class="field"><label for="cat">Código CAT/SERVICE</label><input id="cat" placeholder="Ex.: Não tem código SIASG"></div>
+            <div class="field"><label for="unid">Unidade de fornecimento</label><input id="unid" placeholder="Ex.: UNIDADE, PACOTE, km"></div>
+          </div>
+          <button class="btn primary" type="button" onclick="step(2)">Continuar</button> <button class="btn" type="button" onclick="saveDraft()">Salvar rascunho</button> <button class="btn" type="button" onclick="loadDraft()">Carregar rascunho</button>
+        </div>
+
+        <div class="formstep" data-s="2">
+          <div class="help"><span class="priority-callout purple">4. Interface acessível por padrão</span><br><b>Valores e prioridade:</b> o valor total é calculado automaticamente para ajudar a revisar o impacto do item antes do envio.</div>
+          <div class="grid4"><div class="field"><label for="qty">Quantidade</label><input id="qty" type="number" min="1" placeholder="0" oninput="calcTotal()"></div><div class="field"><label for="val">Valor unitário estimado</label><input id="val" placeholder="0,00" oninput="calcTotal()"></div><div class="field"><label for="total">Valor total estimado</label><input id="total" readonly placeholder="R$ 0,00"></div><div class="field"><label for="prio">Prioridade</label><select id="prio"><option>Média</option><option>Alta</option><option>Baixa</option></select></div></div>
+          <div class="grid3"><div class="field"><label for="data">Data desejada</label><input id="data" placeholder="Ex.: ago./2026"></div><div class="field"><label for="dep">Vinculação com outro item?</label><select id="dep"><option>Não</option><option>Sim</option></select></div><div class="field"><label for="situ">Situação do item</label><select id="situ"><option>Rascunho</option><option>Em análise local</option><option>Lançado</option><option>Pendente</option></select></div></div>
+          <div class="field"><label for="grupo">Grupo de vinculação</label><input id="grupo" placeholder="Grupo de vinculação, se conhecido"></div>
+          <button class="btn" type="button" onclick="step(1)">Voltar</button> <button class="btn primary" type="button" onclick="step(3)">Continuar</button>
+        </div>
+
+        <div class="formstep" data-s="3">
+          <div class="help"><span class="priority-callout orange">3. Orientação durante a formalização</span><br><b>Agora informe a necessidade:</b> o interessado e o e-mail vêm do perfil autenticado. O usuário só precisa confirmar o setor e justificar a finalidade do item.</div>
+          <div class="grid2">
+            <div class="field"><label for="interessado">Nome do interessado</label><input id="interessado" readonly value="Marcelo Figueiredo Terenciani"><div class="hint">Informação recuperada automaticamente do perfil autenticado.</div></div>
+            <div class="field"><label for="email">E-mail</label><input id="email" type="email" readonly value="marcelo.figterenciani@gmail.com"><div class="hint">Informação recuperada automaticamente do perfil autenticado.</div></div>
+          </div>
+          <div class="field"><label for="setor">Unidade responsável / setor</label><input id="setor" placeholder="Ex.: Coordenação do Curso de Engenharia de Software"></div>
+          <div class="field"><label for="just">Justificativa para aquisição ou contratação</label><textarea id="just" placeholder="Descreva a finalidade da aquisição ou contratação e o impacto esperado."></textarea><div class="hint">Explique a finalidade do item e o que pode ser prejudicado caso ele não seja adquirido.</div></div>
+          <button class="btn" type="button" onclick="step(2)">Voltar</button> <button class="btn primary" type="button" onclick="step(4)">Revisar item</button>
+        </div>
+
+        <div class="formstep" data-s="4">
+          <div class="help"><span class="priority-callout green">2. Registro simplificado e progressivo</span><br><b>Resumo antes do envio:</b> confira se o item registrado preserva a necessidade original e se os campos principais da planilha foram preenchidos.</div>
+          <div class="summary"><b>Necessidade original</b><p id="needSummary">Justificativa ainda não informada.</p></div>
+          <div class="review" id="review"></div>
+          <label style="display:block;margin:12px 0"><input id="ok" type="checkbox" style="width:auto;margin-right:8px"> Confirmo que este item representa corretamente a necessidade e pode seguir para análise local.</label>
+          <button class="btn" type="button" onclick="step(3)">Voltar</button> <button class="btn primary" type="submit">Enviar item para análise local</button>
+        </div>
+      </form>
+    </div></div>
+  </section>
+
+  <section id="cons" class="screen" data-title="Painel de consolidação local" data-sub="Testa se o responsável consegue agrupar itens semelhantes, preservar exceções e registrar decisões de não consolidar.">
+    <div class="layout">
+      <div class="card"><div class="head"><div><h3>Itens candidatos à consolidação <span class="priority-callout green">7. Painel de consolidação</span></h3><p>Selecione itens para comparar descrição, justificativa, valor, grupo e risco de descaracterização.</p></div></div><div class="body">
+        <div class="demand selected" onclick="selDem(this,'A')"><h4>Camiseta em malha penteada 100% algodão</h4><p>Duas unidades solicitantes pediram o mesmo item para eventos e atividades estudantis.</p><span class="tag">Possível consolidação</span><span class="tag">Uniformes / EPI</span></div>
+        <div class="demand" onclick="selDem(this,'B')"><h4>Quadro branco 300 x 120 cm</h4><p>Há duas descrições semelhantes, uma com código antigo e outra com código CAT/SERVICE.</p><span class="tag">Descrição similar</span><span class="tag">Mobiliário</span></div>
+        <div class="demand" onclick="selDem(this,'C')"><h4>Pilha alcalina AA e AAA</h4><p>Itens parecidos, mas com especificações diferentes de tamanho e uso.</p><span class="tag">Não consolidar</span><span class="tag">Especificação crítica</span></div>
+      </div></div>
+      <aside class="card"><div class="head"><div><h3>Análise de consolidação</h3><p>Compare o contexto original antes de alterar descrição, grupo ou quantidade.</p></div></div><div class="body">
+        <div id="cd"></div>
+        <p><span class="priority-callout orange">8. Decisão de não consolidar</span></p><p><button class="btn ok" onclick="decision('consolidar')">Consolidar com justificativa</button> <button class="btn bad" onclick="decision('nao')">Decidir não consolidar</button></p>
+        <div class="decision" id="deci"><span class="priority-callout purple">6. Histórico estruturado de alterações</span><div class="field"><label for="why">Justificativa da decisão</label><textarea id="why"></textarea></div><button class="btn primary" onclick="toast('Decisão registrada no histórico estruturado de alterações.')">Registrar decisão</button></div>
+      </div></aside>
+    </div>
+  </section>
+
+  <section id="dec" class="screen" data-title="Decisões de design, hipóteses e pendências" data-sub="Explicita evidências, decisões, hipóteses e limites desta versão do protótipo.">
+    <div class="grid2">
+      <div class="card"><div class="head"><h3>Evidências consideradas</h3></div><div class="body"><table class="table"><tr><th>Fonte</th><th>Implicação</th></tr><tr><td>Planilha do PCA</td><td>O registro passou a representar item/serviço, com campos de descrição, quantidade, valor, prioridade e justificativa.</td></tr><tr><td>Jornada do usuário</td><td>Foco em acompanhamento, alterações e visibilidade após envio.</td></tr><tr><td>Ideação priorizada</td><td>Oito componentes foram incorporados como fluxos ou estados.</td></tr></table></div></div>
+      <div class="card"><div class="head"><h3>Hipóteses de teste</h3></div><div class="body"><table class="table"><tr><th>Hipótese</th><th>Como observar</th></tr><tr><td>Registro progressivo reduz esforço</td><td>Usuário preenche campos do item sem se perder em uma planilha extensa.</td></tr><tr><td>Histórico acelera registro</td><td>Usuário seleciona item já cadastrado e atualiza apenas quantidade e valor.</td></tr><tr><td>Consolidação com justificativa preserva contexto</td><td>Responsável decide consolidar ou não sem apagar a necessidade original.</td></tr></table></div></div>
+    </div>
+  </section>
+
+  <section id="test" class="screen" data-title="Cenários de teste" data-sub="Tarefas realistas para observar compreensão, navegação, tomada de decisão e confiança no canal oficial.">
+    <div class="grid2">
+      <div class="card pad"><h3>Cenário 1 — Registrar item recorrente</h3><p><b>Tarefa:</b> inicie pelo item “camiseta”, use o histórico, atualize quantidade, valor, prioridade e depois informe a justificativa.</p><p><b>Observar:</b> se a sugestão do histórico é percebida e se o usuário entende que está cadastrando um item do PCA.</p></div>
+      <div class="card pad"><h3>Cenário 2 — Acompanhar item</h3><p><b>Tarefa:</b> encontre o quadro branco, identifique situação, responsável e próximo passo.</p><p><b>Observar:</b> se o usuário encontra informações sem recorrer a planilhas paralelas.</p></div>
+      <div class="card pad"><h3>Cenário 3 — Não consolidar</h3><p><b>Tarefa:</b> analise pilhas AA e AAA e registre uma decisão de não consolidar.</p><p><b>Observar:</b> se o participante percebe que itens similares podem ter especificações incompatíveis.</p></div>
+      <div class="card pad"><h3>Checklist</h3><ul><li>Visual neutro.</li><li>Campos próximos à planilha.</li><li>Histórico de item simulado.</li><li>Estados de erro e confirmação.</li><li>Funciona localmente.</li></ul></div>
+    </div>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY='ifpca_itens_salvos_v5';
+const DRAFT_KEY='ifpca_rascunho_item_v5';
+const AUTH_PROFILE={nome:'Marcelo Figueiredo Terenciani',email:'marcelo.figterenciani@gmail.com'};
+
+const sampleData=[
+{id:'PCA-2026-001',t:'Camiseta em malha penteada 100% algodão',a:'Coord. Eng. Software',s:'changed',sl:'Alteração para validar',r:'Consolidação local',n:'Validar consolidação com demanda do Curso Técnico em Informática.',p:72,u:'Atualizada hoje',q:'150 un.',v:'R$ 2.250,00',risk:'Possível duplicidade',time:[['ok','Item registrado','Descrição e justificativa cadastradas.'],['ok','Grupo vinculado','Uniformes e material de proteção.'],['on','Consolidação em análise','Há item equivalente de outra coordenação.'],['bad','Validação necessária','Confirmar se quantidades devem ser somadas.']]},
+{id:'PCA-2026-005',t:'Quadro branco 300 x 120 cm',a:'Coord. Eng. Software',s:'progress',sl:'Em análise',r:'Setor de compras local',n:'Conferir código CAT/SERVICE e descrição detalhada.',p:55,u:'Há 1 dia',q:'4 un.',v:'R$ 1.152,00',risk:'Código divergente',time:[['ok','Item registrado','Necessidade associada aos laboratórios.'],['on','Conferência técnica','Código e descrição sendo revisados.']]},
+{id:'PCA-2026-010',t:'Serviço de transporte — ônibus/microônibus',a:'Curso de Informática Integrado',s:'pending',sl:'Pendência',r:'Demandante',n:'Confirmar quilometragem estimada e período da viagem.',p:35,u:'Há 2 dias',q:'1650 km',v:'R$ 16.830,00',risk:'Valor relevante',time:[['ok','Serviço registrado','Objeto e justificativa preenchidos.'],['on','Pendência aberta','Responsável solicitou detalhamento da viagem.']]},
+{id:'PCA-2026-024',t:'Pilha alcalina AA, cartela com 2 unidades',a:'Coord. Eng. Software',s:'risk',sl:'Risco',r:'Consolidação local',n:'Verificar se não foi agrupada indevidamente com pilha AAA.',p:45,u:'Há 8 dias',q:'5 un.',v:'R$ 20,52',risk:'Risco de consolidação indevida',time:[['ok','Item registrado','Uso em controles remotos.'],['bad','Sem atualização','Item parado na consolidação.']]},
+{id:'PCA-2026-020',t:'Banner 1,2 x 0,9 m com impressão',a:'Cursos de Informática e ES',s:'done',sl:'Lançado',r:'Finalizado',n:'Acompanhar no PGC quando disponibilizado.',p:100,u:'Lançado',q:'10 un.',v:'R$ 456,00',risk:'Sem risco',time:[['ok','Item registrado','Descrição e arte sob demanda informadas.'],['ok','Lançado','Item lançado no planejamento.']]}
+];
+
+const hist=[
+{term:'camiseta',descS:'Camiseta em malha penteada 100% algodão, cores diversas.',descD:'Camiseta em malha penteada 100% algodão, fio 30.1, gramatura mínima de 160 g/m², manga curta, com logomarca institucional e identificação do evento impressa em silk screen, até 04 cores.',cod:'3023000104639',cat:'Não tem código SIASG',un:'UNIDADE',q:150,v:'12,50',grupo:'UNIFORMES PARA OS JOGOS, OUTROS UNIFORMES, TECIDOS, AVIAMENTOS, BANDEIRAS, MATERIAL DE PROTEÇÃO, SINALIZAÇÃO, SEGURANÇA E SOCORRO – EPI'},
+{term:'ônibus',descS:'Serviço de transporte - Locação de veículos pesados.',descD:'Locação de ônibus e microônibus, incluindo motorista habilitado e despesas do condutor quando necessário.',cod:'',cat:'Serviço/consumo',un:'km',q:1000,v:'8,50',grupo:'SERVIÇOS SEM DEDICAÇÃO DE MÃO DE OBRA EXCLUSIVA'},
+{term:'quadro',descS:'Quadro branco 300 x 120 cm.',descD:'Quadro branco moldura alumínio 300 x 120 cm, tela em chapa de fibra de madeira, pintura UV de alta durabilidade e porta marcadores.',cod:'5242000496093',cat:'482647',un:'UNIDADE',q:4,v:'240,00',grupo:'MOBILIÁRIO EM GERAL'},
+{term:'pilha',descS:'Pilha alcalina AA, embalagem cartela com 2 unidades.',descD:'Pilha AA, tipo alcalina, tamanho pequena, embalagem cartela com 2 unidades.',cod:'3026000000940',cat:'Não tem código SIASG',un:'UNIDADE',q:5,v:'3,42',grupo:'APARELHOS ELETRÔNICOS, DOMÉSTICOS, INDUSTRIAIS E EQUIPAMENTOS DE REFRIGERAÇÃO'},
+{term:'mouse pad',descS:'Mouse pad com apoio de pulso em gel, cor preta.',descD:'Mouse pad com apoio de pulso em gelatina de silicone e poliuretano, revestido em tecido lycra ou similar, base antiderrapante, cor preta.',cod:'',cat:'Não tem código SIASG',un:'UNIDADE',q:100,v:'29,75',grupo:'MATERIAL DE EXPEDIENTE'}
+];
+
+let savedItems=loadSavedItems();
+let data=[...savedItems,...sampleData];
+
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.go===id));
+  let s=document.getElementById(id);
+  title.textContent=s.dataset.title;
+  subtitle.textContent=s.dataset.sub;
+  side.classList.remove('open');
+  scrollTo(0,0);
+}
+
+function loadSavedItems(){
+  try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch(e){return []}
+}
+
+function persistItems(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(savedItems));
+}
+
+function clearSavedItems(){
+  if(!confirm('Remover apenas os itens cadastrados neste navegador? Os dados de exemplo permanecerão.'))return;
+  savedItems=[];
+  persistItems();
+  data=[...sampleData];
+  render();
+  db.innerHTML='<div class="empty">Itens salvos removidos. Clique em um item para visualizar detalhes.</div>';
+  dt.textContent='Selecione um item';
+  ds.textContent='Os detalhes aparecerão aqui.';
+  toast('Itens salvos no localStorage foram removidos.');
+}
+
+function collectForm(){
+  return {
+    setor:setor.value.trim(),
+    interessado:interessado.value.trim(),
+    email:email.value.trim(),
+    tipo:tipo.value,
+    justificativa:just.value.trim(),
+    descS:desc_s.value.trim(),
+    descD:desc_d.value.trim(),
+    cod:cod.value.trim(),
+    cat:cat.value.trim(),
+    unid:unid.value.trim(),
+    qty:qty.value,
+    val:val.value.trim(),
+    total:total.value,
+    prio:prio.value,
+    data:dataInput(),
+    dep:dep.value,
+    situ:situ.value,
+    grupo:grupo.value.trim()
+  };
+}
+
+function dataInput(){return document.getElementById('data').value.trim()}
+
+function fillForm(d){
+  setor.value=d.setor||'';
+  interessado.value=AUTH_PROFILE.nome;
+  email.value=AUTH_PROFILE.email;
+  tipo.value=d.tipo||'Consumo';
+  just.value=d.justificativa||'';
+  desc_s.value=d.descS||'';
+  desc_d.value=d.descD||'';
+  cod.value=d.cod||'';
+  cat.value=d.cat||'';
+  unid.value=d.unid||'';
+  qty.value=d.qty||'';
+  val.value=d.val||'';
+  total.value=d.total||'';
+  prio.value=d.prio||'Média';
+  document.getElementById('data').value=d.data||'';
+  dep.value=d.dep||'Não';
+  situ.value=d.situ||'Rascunho';
+  grupo.value=d.grupo||'';
+  calcTotal();
+}
+
+function saveDraft(){
+  const d=collectForm();
+  localStorage.setItem(DRAFT_KEY,JSON.stringify(d));
+  toast('Rascunho salvo no localStorage deste navegador.');
+}
+
+function loadDraft(){
+  const raw=localStorage.getItem(DRAFT_KEY);
+  if(!raw){toast('Nenhum rascunho salvo neste navegador.');return}
+  try{fillForm(JSON.parse(raw));step(1);toast('Rascunho carregado.')}catch(e){toast('Não foi possível carregar o rascunho.')}
+}
+
+function render(){
+  data=[...savedItems,...sampleData];
+  let q=document.getElementById('q')?.value.toLowerCase()||'',st=document.getElementById('st')?.value||'all';
+  let arr=data.filter(x=>(x.t+x.a+x.id).toLowerCase().includes(q)&&(st==='all'||x.s===st));
+  list.innerHTML=arr.length?arr.map(x=>`<article class="row" onclick="detail('${x.id}')" tabindex="0"><div><h4>${x.t}</h4><div class="meta">${x.id} · ${x.a}</div></div><span class="status ${x.s}">${x.sl}</span><div><b style="font-size:13px">${x.q}</b><div class="meta">${x.v}</div></div><div><b style="font-size:13px">${x.r}</b><div class="meta">${x.u}</div></div><div><div class="bar"><span style="width:${x.p}%"></span></div><div class="meta">${x.p}% local</div></div><button class="btn small">Detalhes</button></article>`).join(''):'<div class="empty">Nenhum item encontrado.</div>';
+}
+
+function detail(id){
+  let x=data.find(y=>y.id===id);
+  dt.textContent=x.t;
+  ds.textContent=x.id+' · '+x.a;
+  db.innerHTML=`<p><span class="status ${x.s}">${x.sl}</span></p><p><b>Quantidade e valor:</b> ${x.q} · ${x.v}</p><p><b>Responsável atual:</b> ${x.r}</p><p><span class="priority-callout">5. Atualização rápida do andamento</span></p><p><b>Próximo passo explícito:</b> ${x.n}</p><p><b>Atenção:</b> ${x.risk}</p><h4 style="color:var(--blue)">Histórico do item <span class="priority-callout purple">6. Histórico estruturado de alterações</span></h4><ul class="time">${x.time.map(t=>`<li class="${t[0]}"><span class="dot"></span><div><h4>${t[1]}</h4><p>${t[2]}</p></div></li>`).join('')}</ul><p><button class="btn primary" onclick="go('cons')">Ver consolidação</button> <button class="btn" onclick="toast('Comentário registrado no histórico do item.')">Comentar</button></p>`;
+}
+
+function step(n){
+  document.querySelectorAll('.formstep').forEach(f=>f.classList.toggle('active',+f.dataset.s===n));
+  document.querySelectorAll('.step').forEach((e,i)=>e.classList.toggle('active',i+1===n));
+  if(n===4){
+    needSummary.textContent=just.value || 'Justificativa ainda não informada.';
+    review.innerHTML=[
+      ['Setor',setor.value||'Não informado'],
+      ['Interessado',interessado.value||'Não informado'],
+      ['Descrição sucinta',desc_s.value||'Não informada'],
+      ['Unidade',unid.value||'Não informada'],
+      ['Quantidade',qty.value||'Não informada'],
+      ['Valor total',total.value||'R$ 0,00'],
+      ['Prioridade',prio.value],
+      ['Data desejada',dataInput()||'Não informada'],
+      ['Grupo',grupo.value||'Não informado'],
+      ['Situação',situ.value]
+    ].map(x=>`<div class="rev"><span>${x[0]}</span><p>${x[1]}</p></div>`).join('');
+  }
+}
+
+function parseBR(v){return Number(String(v).replace(/[R$\s.]/g,'').replace(',','.'))||0}
+function money(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function calcTotal(){total.value=money((Number(qty.value)||0)*parseBR(val.value))}
+
+function suggest(){
+  let q=prod.value.toLowerCase().trim();
+  if(!q){sug.classList.remove('show');return}
+  let m=hist.filter(h=>h.term.includes(q)||h.descS.toLowerCase().includes(q));
+  sug.classList.add('show');
+  sug.innerHTML=m.length?m.map(h=>`<button type="button" onclick="pick('${h.term}')"><b>${h.descS}</b><br><span class="meta">Histórico: ${h.q} ${h.un}, valor ${h.v}. Clique para preencher.</span></button>`).join(''):`<button type="button" onclick="desc_s.value=prod.value;sug.classList.remove('show')">Registrar como novo item.</button>`;
+}
+
+function pick(term){
+  let h=hist.find(x=>x.term===term);
+  desc_s.value=h.descS;
+  desc_d.value=h.descD;
+  cod.value=h.cod;
+  cat.value=h.cat;
+  unid.value=h.un;
+  qty.value=h.q;
+  val.value=h.v;
+  grupo.value=h.grupo;
+  calcTotal();
+  sug.classList.remove('show');
+  toast('Item preenchido com base no histórico. Atualize quantidade, valor e prioridade.');
+}
+
+function submitReq(e){
+  e.preventDefault();
+  if(!ok.checked){toast('Confirme que o item representa a necessidade original.');return}
+  const d=collectForm();
+  const id='PCA-2026-LS-'+String(Date.now()).slice(-5);
+  const title=d.descS || 'Item sem descrição sucinta';
+  const saved={
+    id:id,
+    t:title,
+    a:d.setor || 'Setor não informado',
+    s:'pending',
+    sl:'Pendente',
+    r:'Análise local',
+    n:'Conferir dados do item, descrição sucinta, valores e grupo de vinculação.',
+    p:20,
+    u:'Salvo agora no navegador',
+    q:(d.qty||'0')+' '+(d.unid||'un.'),
+    v:d.total || 'R$ 0,00',
+    risk:'Item recém-cadastrado precisa de conferência',
+    original:d,
+    time:[
+      ['ok','Item salvo no localStorage','Registro criado neste navegador.'],
+      ['on','Aguardando análise local','Campos principais serão conferidos antes do lançamento.']
+    ]
+  };
+  savedItems.unshift(saved);
+  persistItems();
+  localStorage.removeItem(DRAFT_KEY);
+  toast('Item salvo no localStorage. Protocolo simulado: '+id+'.');
+  clearForm();
+  go('dash');
+  render();
+  detail(id);
+}
+
+function clearForm(){
+  document.querySelector('form').reset();
+  setor.value='';
+  interessado.value=AUTH_PROFILE.nome;
+  email.value=AUTH_PROFILE.email;
+  just.value='';
+  desc_s.value='';
+  desc_d.value='';
+  cod.value='';
+  cat.value='';
+  unid.value='';
+  qty.value='';
+  val.value='';
+  total.value='';
+  grupo.value='';
+  prod.value='';
+  ok.checked=false;
+  sug.classList.remove('show');
+  step(1);
+}
+
+function resetForm(){
+  clearForm();
+  toast('Formulário em branco para novo cadastro.');
+}
+
+function selDem(el,type){
+  document.querySelectorAll('.demand').forEach(d=>d.classList.remove('selected'));
+  el.classList.add('selected');
+  let c={A:['Camiseta em malha penteada 100% algodão','há duas solicitações equivalentes, com mesma descrição, mesmo valor e grupos compatíveis.','Engenharia de Software: 150 unidades para SETIF.','Técnico em Informática: 150 unidades para evento estudantil.','Consolidar somando quantidades e preservando os interessados.'],B:['Quadro branco 300 x 120 cm','há duas versões com descrições próximas e códigos diferentes. A consolidação exige conferir código correto.','Quadro branco moldura alumínio 300 x 120 cm, sem CAT/SERVICE.','Quadro branco liso 300 x 120 cm, CAT/SERVICE 482647.','Consolidar apenas após validação técnica da descrição e do código.'],C:['Pilha alcalina AA e AAA','itens parecidos, mas não substituíveis entre si. A consolidação apagaria a especificação de tamanho.','Pilha AA, cartela com 2 unidades.','Pilha AAA, cartela com 2 unidades.','Não consolidar: manter itens separados por especificação.']}[type];
+  cd.innerHTML=`<p><b>Item em análise:</b> ${c[0]}</p><p><b>Alerta:</b> ${c[1]}</p><div class="compare"><div class="box"><h4>Demanda original A</h4><p>${c[2]}</p></div><div class="box"><h4>Demanda original B</h4><p>${c[3]}</p></div></div><p class="summary"><b>Sugestão:</b> ${c[4]}</p>`;
+}
+
+function decision(mode){
+  deci.classList.add('show');
+  why.value=mode==='nao'?'Decisão de não consolidar: apesar da similaridade administrativa, os itens possuem especificações distintas. A consolidação poderia gerar compra incompatível com a necessidade original.':'Decisão de consolidar: itens possuem descrição, finalidade, unidade de fornecimento e grupo compatíveis. A consolidação deve preservar interessados, quantidades e justificativas originais.';
+}
+
+function toast(msg){
+  let t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(window.tt);
+  window.tt=setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+selDem(document.querySelector('.demand'),'A');
+render();
+clearForm();
+</script>
+</body>
+</html>
