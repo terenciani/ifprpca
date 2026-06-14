@@ -21,7 +21,7 @@ const hist=[
 let savedItems=loadSavedItems();
 let data=[...savedItems,...sampleData];
 
-document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>go(b.dataset.go));
+document.querySelectorAll('.nav[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
 function go(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));

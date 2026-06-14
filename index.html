@@ -3,42 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IFPCA — Protótipo Interativo v2</title>
+<title>IFPCA</title>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <div class="mobile"><button class="btn" onclick="side.classList.toggle('open')">☰ Abrir navegação</button></div>
 <div class="app">
 <aside class="side" id="side">
-  <div class="brand"><div class="mark">IF</div><div><h1>IFPCA</h1><p>Protótipo interativo v5</p></div></div>
+  <div class="brand"><div class="mark">IF</div><div><h1>IFPCA</h1></div></div>
   <div class="label">Fluxos prioritários</div>
   <button class="nav active" data-go="dash">Painel de itens</button>
   <button class="nav" data-go="new">Registrar item PCA</button>
   <button class="nav" data-go="cons">Consolidação local</button>
-  <div class="label">Apoio ao teste</div>
-  <button class="nav" data-go="dec">Decisões e hipóteses</button>
-  <button class="nav" data-go="test">Cenários de teste</button>
   <div class="note"><b>Escopo.</b><br>Cada registro representa um item ou serviço do Plano Anual de Contratações, inspirado na planilha de cadastramento. O cadastro começa pelo item e usa dados do perfil autenticado para identificar o interessado. O protótipo não faz compra real nem integra com sistemas oficiais. Os itens cadastrados são salvos apenas no localStorage do navegador.</div>
 </aside>
-<main class="main">
-  <div class="top"><div><h2 id="title">Painel de acompanhamento dos itens</h2><p id="subtitle">Testa se o demandante entende a situação de cada item do PCA, o responsável, a pendência, a alteração e o próximo passo.</p></div><div><span class="pill"><b>v5</b></span><span class="pill">Média fidelidade</span><span class="pill">HTML único</span></div></div>
+<main class="main"><section id="dec" class="screen" data-title="Decisões de design, hipóteses e pendências" data-sub="Explicita evidências, decisões, hipóteses e limites desta versão do protótipo.">
+    <div class="grid2">
+      <div class="card"><div class="head"><h3>Evidências consideradas</h3></div><div class="body"><table class="table"><tr><th>Fonte</th><th>Implicação</th></tr><tr><td>Planilha do PCA</td><td>O registro passou a representar item/serviço, com campos de descrição, quantidade, valor, prioridade e justificativa.</td></tr><tr><td>Jornada do usuário</td><td>Foco em acompanhamento, alterações e visibilidade após envio.</td></tr><tr><td>Ideação priorizada</td><td>Oito componentes foram incorporados como fluxos ou estados.</td></tr></table></div></div>
+      <div class="card"><div class="head"><h3>Hipóteses de teste</h3></div><div class="body"><table class="table"><tr><th>Hipótese</th><th>Como observar</th></tr><tr><td>Registro progressivo reduz esforço</td><td>Usuário preenche campos do item sem se perder em uma planilha extensa.</td></tr><tr><td>Histórico acelera registro</td><td>Usuário seleciona item já cadastrado e atualiza apenas quantidade e valor.</td></tr><tr><td>Consolidação com justificativa preserva contexto</td><td>Responsável decide consolidar ou não sem apagar a necessidade original.</td></tr></table></div></div>
+    </div>
+  </section>
+  <div class="top">
+    <div>
+      <h2 id="title">Painel de acompanhamento dos itens</h2>
+    </div>
+  </div>
 
   <section id="dash" class="screen active" data-title="Painel de acompanhamento dos itens" data-sub="Testa se o demandante entende a situação de cada item do PCA, o responsável, a pendência, a alteração e o próximo passo.">
-    <div class="priority-panel">
-      <h3>Mapa das oito áreas prioritárias no protótipo</h3>
-      <p>Os balões identificam onde cada componente priorizado para prototipagem aparece no fluxo.</p>
-      <div class="priority-list">
-        <span class="priority-callout">1. Painel de acompanhamento</span>
-        <span class="priority-callout green">2. Registro simplificado e progressivo</span>
-        <span class="priority-callout orange">3. Orientação durante a formalização</span>
-        <span class="priority-callout purple">4. Interface acessível por padrão</span>
-        <span class="priority-callout">5. Atualização rápida do andamento</span>
-        <span class="priority-callout purple">6. Histórico estruturado de alterações</span>
-        <span class="priority-callout green">7. Painel de consolidação</span>
-        <span class="priority-callout orange">8. Decisão de não consolidar</span>
-      </div>
-    </div>
-
     <div class="grid4" style="margin-bottom:14px">
       <div class="card metric"><p>Itens cadastrados</p><p class="v">24</p><p class="m">Itens e serviços do planejamento local.</p></div>
       <div class="card metric"><p>Pendências</p><p class="v">3</p><p class="m">Campos ou justificativas a corrigir.</p></div>
@@ -117,22 +108,6 @@
         <p><span class="priority-callout orange">8. Decisão de não consolidar</span></p><p><button class="btn ok" onclick="decision('consolidar')">Consolidar com justificativa</button> <button class="btn bad" onclick="decision('nao')">Decidir não consolidar</button></p>
         <div class="decision" id="deci"><span class="priority-callout purple">6. Histórico estruturado de alterações</span><div class="field"><label for="why">Justificativa da decisão</label><textarea id="why"></textarea></div><button class="btn primary" onclick="toast('Decisão registrada no histórico estruturado de alterações.')">Registrar decisão</button></div>
       </div></aside>
-    </div>
-  </section>
-
-  <section id="dec" class="screen" data-title="Decisões de design, hipóteses e pendências" data-sub="Explicita evidências, decisões, hipóteses e limites desta versão do protótipo.">
-    <div class="grid2">
-      <div class="card"><div class="head"><h3>Evidências consideradas</h3></div><div class="body"><table class="table"><tr><th>Fonte</th><th>Implicação</th></tr><tr><td>Planilha do PCA</td><td>O registro passou a representar item/serviço, com campos de descrição, quantidade, valor, prioridade e justificativa.</td></tr><tr><td>Jornada do usuário</td><td>Foco em acompanhamento, alterações e visibilidade após envio.</td></tr><tr><td>Ideação priorizada</td><td>Oito componentes foram incorporados como fluxos ou estados.</td></tr></table></div></div>
-      <div class="card"><div class="head"><h3>Hipóteses de teste</h3></div><div class="body"><table class="table"><tr><th>Hipótese</th><th>Como observar</th></tr><tr><td>Registro progressivo reduz esforço</td><td>Usuário preenche campos do item sem se perder em uma planilha extensa.</td></tr><tr><td>Histórico acelera registro</td><td>Usuário seleciona item já cadastrado e atualiza apenas quantidade e valor.</td></tr><tr><td>Consolidação com justificativa preserva contexto</td><td>Responsável decide consolidar ou não sem apagar a necessidade original.</td></tr></table></div></div>
-    </div>
-  </section>
-
-  <section id="test" class="screen" data-title="Cenários de teste" data-sub="Tarefas realistas para observar compreensão, navegação, tomada de decisão e confiança no canal oficial.">
-    <div class="grid2">
-      <div class="card pad"><h3>Cenário 1 — Registrar item recorrente</h3><p><b>Tarefa:</b> inicie pelo item “camiseta”, use o histórico, atualize quantidade, valor, prioridade e depois informe a justificativa.</p><p><b>Observar:</b> se a sugestão do histórico é percebida e se o usuário entende que está cadastrando um item do PCA.</p></div>
-      <div class="card pad"><h3>Cenário 2 — Acompanhar item</h3><p><b>Tarefa:</b> encontre o quadro branco, identifique situação, responsável e próximo passo.</p><p><b>Observar:</b> se o usuário encontra informações sem recorrer a planilhas paralelas.</p></div>
-      <div class="card pad"><h3>Cenário 3 — Não consolidar</h3><p><b>Tarefa:</b> analise pilhas AA e AAA e registre uma decisão de não consolidar.</p><p><b>Observar:</b> se o participante percebe que itens similares podem ter especificações incompatíveis.</p></div>
-      <div class="card pad"><h3>Checklist</h3><ul><li>Visual neutro.</li><li>Campos próximos à planilha.</li><li>Histórico de item simulado.</li><li>Estados de erro e confirmação.</li><li>Funciona localmente.</li></ul></div>
     </div>
   </section>
 </main>
